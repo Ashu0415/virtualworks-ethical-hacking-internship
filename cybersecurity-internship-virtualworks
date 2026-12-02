@@ -1,0 +1,32 @@
+import socket
+from datetime import datetime
+
+def scan_target(target_ip, start_port, end_port):
+    print("-" * 50)
+    print(f"Scanning Target: {target_ip}")
+    print(f"Started at: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    print("-" * 50)
+
+    try:
+        for port in range(start_port, end_port + 1):
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            socket.setdefaulttimeout(0.5)
+            result = sock.connect_ex((target_ip, port))
+            if result == 0:
+                try:
+                    service = socket.getservbyport(port)
+                except OSError:
+                    service = "Unknown"
+                print(f"[+] Port {port:<5} | Status: OPEN | Service: {service}")
+            sock.close()
+    except KeyboardInterrupt:
+        print("\n[!] Scan interrupted by user.")
+    except socket.gaierror:
+        print("\n[!] Hostname could not be resolved.")
+    except socket.error:
+        print("\n[!] Could not connect to server.")
+
+if __name__ == "__main__":
+    # Use only on authorized local lab machines (e.g., 127.0.0.1 or Metasploitable VM)
+    target = input("Enter target IP (e.g., 127.0.0.1): ").strip()
+    scan_target(target, 1, 1024)
